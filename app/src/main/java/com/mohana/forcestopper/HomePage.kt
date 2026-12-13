@@ -24,7 +24,7 @@ class HomePage(
 ) {
     private lateinit var hex: HexView
     private lateinit var hint: TextView
-    private lateinit var chipText: TextView
+    private lateinit var chipIcons: LinearLayout
     private lateinit var dot: View
     private lateinit var status: TextView
     private lateinit var subMgr: TextView
@@ -73,13 +73,16 @@ class HomePage(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             background = a.shape(Pal.card, 20)
-            setPadding(a.dp(12), a.dp(9), a.dp(14), a.dp(9))
+            setPadding(a.dp(14), a.dp(10), a.dp(14), a.dp(10))
             setOnClickListener { showFilter() }
             pressEffect()
         }
-        chip.addView(GlyphView(a, GlyphView.FILTER).apply { color = Pal.accent }, a.params(a.dp(16), a.dp(16)))
-        chipText = a.label("", 12f, Pal.text, true)
-        chip.addView(chipText, a.params(wrap, wrap, 0f, 8))
+        // shows a User icon and/or a System icon, only for the kinds that are enabled
+        chipIcons = LinearLayout(a).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        chip.addView(chipIcons, a.params(wrap, wrap))
         header.addView(chip, a.params(wrap, wrap))
         root.addView(header, a.params(match, wrap))
         sections.add(header)
@@ -177,6 +180,13 @@ class HomePage(
         return card
     }
 
+    private fun addChipIcon(kind: Int, spaced: Boolean) {
+        chipIcons.addView(
+            GlyphView(a, kind).apply { color = Pal.accent },
+            a.params(a.dp(22), a.dp(22), 0f, if (spaced) 12 else 0)
+        )
+    }
+
     /** Called from onResume: service status (can change while the app is in the background). */
     fun onResume() {
         val on = ForceStopService.instance != null
@@ -198,11 +208,10 @@ class HomePage(
         hex.caption = if (n == 1) "App" else "Apps"
         if (loaded) hex.setCount(n, true) else hex.invalidate()
 
-        chipText.text = when {
-            user && sys -> "User + system"
-            sys -> "System apps"
-            else -> "User apps"
-        }
+        chipIcons.removeAllViews()
+        if (user) addChipIcon(GlyphView.USER, false)
+        if (sys) addChipIcon(GlyphView.SYSTEM, user)
+
         hint.text = when {
             !loaded -> "Scanning your apps…"
             skipped > 0 -> "$skipped protected app" + (if (skipped == 1) "" else "s") + " will be skipped"
@@ -272,20 +281,6 @@ class HomePage(
             Toast.makeText(a, "No running apps to kill", Toast.LENGTH_SHORT).show()
             return
         }
-        val pkgs = list.map { it.pkg }
-        val sysCount = list.count { it.system }
-        if (sysCount > 0) {
-            a.dialog()
-                .setTitle("Kill system apps too?")
-                .setMessage(
-                    "$sysCount of ${list.size} apps are system apps. " +
-                            "Stopping them can briefly affect your phone. Continue?"
-                )
-                .setNegativeButton("Cancel", null)
-                .setPositiveButton("Kill") { _, _ -> svc.start(pkgs) }
-                .show()
-        } else {
-            svc.start(pkgs)
-        }
+        svc.start(list.map { it.pkg })
     }
 }

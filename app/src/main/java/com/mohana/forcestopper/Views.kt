@@ -359,6 +359,8 @@ class GlyphView(ctx: Context, private val kind: Int) : View(ctx) {
         const val FILTER = 4
         const val BACK = 5
         const val STOP = 6
+        const val USER = 7
+        const val SYSTEM = 8
     }
 
     var color = Color.GRAY
@@ -439,6 +441,26 @@ class GlyphView(ctx: Context, private val kind: Int) : View(ctx) {
                 c.drawLine(w * 0.6f, h * 0.2f, w * 0.3f, h * 0.5f, p)
                 c.drawLine(w * 0.3f, h * 0.5f, w * 0.6f, h * 0.8f, p)
                 c.drawLine(w * 0.3f, h * 0.5f, w * 0.82f, h * 0.5f, p)
+            }
+            USER -> {
+                p.style = Paint.Style.STROKE
+                p.strokeWidth = w * 0.09f
+                c.drawCircle(w * 0.5f, h * 0.32f, w * 0.17f, p)
+                c.drawArc(RectF(w * 0.18f, h * 0.58f, w * 0.82f, h * 1.2f), 180f, 180f, false, p)
+            }
+            SYSTEM -> { // gear
+                p.style = Paint.Style.STROKE
+                p.strokeWidth = w * 0.09f
+                c.drawCircle(w / 2, h / 2, w * 0.22f, p)
+                for (i in 0 until 8) {
+                    val ang = Math.PI * i / 4
+                    val ca = Math.cos(ang).toFloat()
+                    val sa = Math.sin(ang).toFloat()
+                    c.drawLine(
+                        w / 2 + ca * w * 0.31f, h / 2 + sa * h * 0.31f,
+                        w / 2 + ca * w * 0.43f, h / 2 + sa * h * 0.43f, p
+                    )
+                }
             }
             else -> { // STOP
                 p.style = Paint.Style.STROKE
