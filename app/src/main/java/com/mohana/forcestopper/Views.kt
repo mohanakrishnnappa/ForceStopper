@@ -242,7 +242,8 @@ class HexView(ctx: Context) : View(ctx) {
     }
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
-        r = minOf(w, h) / 2f * 0.9f
+        // smaller hero: fits the space but never grows past ~92dp radius
+        r = minOf(minOf(w, h) / 2f * 0.9f, 92f * resources.displayMetrics.density)
         cx = w / 2f
         cy = h / 2f - r * 0.03f
         corner = CornerPathEffect(r * 0.14f)
