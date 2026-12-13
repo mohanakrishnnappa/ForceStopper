@@ -2,14 +2,12 @@ package com.mohana.forcestopper
 
 import android.app.Activity
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
 import android.view.animation.OvershootInterpolator
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 
@@ -17,16 +15,17 @@ class SplashActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Pal.load(this)
+        Pal.styleWindow(this)
         val d = resources.displayMetrics.density
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.parseColor("#101012"))
+            setBackgroundColor(Pal.bg)
         }
 
-        val logo = ImageView(this).apply {
-            setImageResource(R.drawable.ic_launcher)
+        val logo = LogoView(this).apply {
             alpha = 0f
             scaleX = 0.5f
             scaleY = 0.5f
@@ -36,7 +35,7 @@ class SplashActivity : Activity() {
         val title = TextView(this).apply {
             text = "Force Stopper"
             textSize = 28f
-            setTextColor(Color.WHITE)
+            setTextColor(Pal.text)
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER
             alpha = 0f
@@ -48,7 +47,7 @@ class SplashActivity : Activity() {
         val tagline = TextView(this).apply {
             text = "Stop background apps in one tap"
             textSize = 14f
-            setTextColor(Color.parseColor("#9A9AA2"))
+            setTextColor(Pal.sub)
             gravity = Gravity.CENTER
             alpha = 0f
             translationY = 24 * d

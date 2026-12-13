@@ -29,6 +29,7 @@ class ForceStopService : AccessibilityService() {
     private var step = Step.IDLE
     private var total = 0
     private var done = 0
+    private var currentPkg: String? = null
     private val timeout = Runnable { next() }
 
     override fun onServiceConnected() {
@@ -47,8 +48,10 @@ class ForceStopService : AccessibilityService() {
     /** Called by the UI: force-stops each package one after another. */
     fun start(packages: List<String>) {
         queue.clear()
-        queue.addAll(packages)
-        total = packages.size
+        // Whitelisted apps are never force-stopped
+        val wl = Store.whitelist(this)
+        queue.addAll(packages.filter { !wl.contains(it) })
+        total = queue.size
         done = 0
         next()
     }
@@ -56,6 +59,7 @@ class ForceStopService : AccessibilityService() {
     private fun next() {
         handler.removeCallbacks(timeout)
         val pkg = queue.removeFirstOrNull()
+        currentPkg = pkg
         if (pkg == null) {
             step = Step.IDLE
             toast("Finished: $done of $total apps stopped")
@@ -104,6 +108,14 @@ class ForceStopService : AccessibilityService() {
                 if (ok != null && click(ok)) {
                     step = Step.IDLE
                     done++
+                    currentPkg?.let { pk ->
+                        val name = try {
+                            packageManager.getApplicationLabel(packageManager.getApplicationInfo(pk, 0)).toString()
+                        } catch (e: Exception) {
+                            pk
+                        }
+                        Store.recordKill(this, pk, name)
+                    }
                     handler.removeCallbacks(timeout)
                     handler.postDelayed({ next() }, 700)
                 }
