@@ -16,12 +16,9 @@ class ForceStopService : AccessibilityService() {
         @Volatile
         var instance: ForceStopService? = null
 
+        // Text only. View IDs are NOT used: on some phones "right_button" is Uninstall.
         private val FORCE_LABELS = listOf("Force stop")
-        private val CONFIRM_LABELS = listOf("OK", "Force stop", "Yes")
-        private val FORCE_IDS = listOf(
-            "com.android.settings:id/right_button",
-            "com.miui.securitycenter:id/right_button"
-        )
+        private val CONFIRM_LABELS = listOf("OK", "Force stop")
         private const val STEP_TIMEOUT_MS = 8000L
     }
 
@@ -85,7 +82,8 @@ class ForceStopService : AccessibilityService() {
 
         when (step) {
             Step.WAIT_FORCE -> {
-                val btn = findById(root, FORCE_IDS) ?: findByText(root, FORCE_LABELS)
+                if (cancelIfUninstallDialog(root)) return
+                val btn = findByText(root, FORCE_LABELS)
                 if (btn != null) {
                     if (!btn.isEnabled) {
                         // App is not running (button greyed out) -> skip it
@@ -98,6 +96,9 @@ class ForceStopService : AccessibilityService() {
                 }
             }
             Step.WAIT_CONFIRM -> {
+                if (cancelIfUninstallDialog(root)) return
+                // Still on the App info page (it has an "Uninstall" button): wait, never click
+                if (screenText(root).contains("uninstall")) return
                 val ok = root.findAccessibilityNodeInfosByViewId("android:id/button1")
                     .firstOrNull() ?: findByText(root, CONFIRM_LABELS)
                 if (ok != null && click(ok)) {
@@ -111,12 +112,33 @@ class ForceStopService : AccessibilityService() {
         }
     }
 
-    private fun findById(root: AccessibilityNodeInfo, ids: List<String>): AccessibilityNodeInfo? {
-        for (id in ids) {
-            val n = root.findAccessibilityNodeInfosByViewId(id).firstOrNull()
-            if (n != null) return n
+    /** All visible text on the window, lowercase. */
+    private fun screenText(root: AccessibilityNodeInfo): String {
+        val sb = StringBuilder()
+        fun walk(n: AccessibilityNodeInfo?) {
+            if (n == null) return
+            n.text?.let { sb.append(it).append(' ') }
+            n.contentDescription?.let { sb.append(it).append(' ') }
+            for (i in 0 until n.childCount) walk(n.getChild(i))
         }
-        return null
+        walk(root)
+        return sb.toString().lowercase()
+    }
+
+    /**
+     * Safety net: if an uninstall confirmation dialog is ever showing,
+     * press Cancel (never OK), skip this app and move on.
+     */
+    private fun cancelIfUninstallDialog(root: AccessibilityNodeInfo): Boolean {
+        val positive = root.findAccessibilityNodeInfosByViewId("android:id/button1").firstOrNull()
+        if (positive != null && screenText(root).contains("uninstall")) {
+            val cancel = root.findAccessibilityNodeInfosByViewId("android:id/button2").firstOrNull()
+            if (cancel != null) click(cancel) else performGlobalAction(GLOBAL_ACTION_BACK)
+            handler.postDelayed({ next() }, 500)
+            step = Step.IDLE
+            return true
+        }
+        return false
     }
 
     private fun findByText(root: AccessibilityNodeInfo, labels: List<String>): AccessibilityNodeInfo? {
