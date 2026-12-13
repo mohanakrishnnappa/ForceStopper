@@ -11,11 +11,10 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import java.util.Calendar
 
 /**
  * Home: header with service status + filter chip, animated hexagon counter,
- * stats strip, three shortcut cards and the KILL bar.
+ * three shortcut cards and the KILL bar.
  * The filter chip picks User apps, System apps or both; only those are counted and killed.
  */
 class HomePage(
@@ -28,9 +27,6 @@ class HomePage(
     private lateinit var chipText: TextView
     private lateinit var dot: View
     private lateinit var status: TextView
-    private lateinit var statProt: TextView
-    private lateinit var statToday: TextView
-    private lateinit var statWeek: TextView
     private lateinit var subMgr: TextView
     private lateinit var subWl: TextView
     private lateinit var subRun: TextView
@@ -88,28 +84,13 @@ class HomePage(
         root.addView(header, a.params(match, wrap))
         sections.add(header)
 
-        // ---- Hero counter (takes all spare height, so it scales on every screen)
+        // ---- Hero counter (fixed height, so no big empty gap around it)
         hex = HexView(a)
-        root.addView(hex, a.params(match, 0, 1f, 0, 4))
+        root.addView(hex, a.params(match, a.dp(212), 0f, 0, 8))
         sections.add(hex)
         hint = a.label("", 13f, Pal.sub).apply { gravity = Gravity.CENTER }
         root.addView(hint, a.params(match, wrap, 0f, 0, 2))
         sections.add(hint)
-
-        // ---- Stats strip
-        val strip = LinearLayout(a).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            background = a.shape(Pal.card, 18)
-            setPadding(a.dp(8), a.dp(12), a.dp(8), a.dp(12))
-        }
-        strip.addView(statCell("Protected") { statProt = it }, a.params(0, wrap, 1f))
-        strip.addView(vDivider(), a.params(a.dp(1), a.dp(28)))
-        strip.addView(statCell("Killed today") { statToday = it }, a.params(0, wrap, 1f))
-        strip.addView(vDivider(), a.params(a.dp(1), a.dp(28)))
-        strip.addView(statCell("Last 7 days") { statWeek = it }, a.params(0, wrap, 1f))
-        root.addView(strip, a.params(match, wrap, 0f, 0, 12))
-        sections.add(strip)
 
         // ---- Three shortcut cards (separate from the footer bar)
         val cards = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL }
@@ -125,8 +106,11 @@ class HomePage(
             shortcut(GlyphView.LIST, "Running apps", { subRun = it }) { onOpen(AppsPage.RUNNING) },
             a.params(0, wrap, 1f, 10)
         )
-        root.addView(cards, a.params(match, wrap, 0f, 0, 12))
+        root.addView(cards, a.params(match, wrap, 0f, 0, 14))
         sections.add(cards)
+
+        // spare room (if any) goes here, above the KILL bar
+        root.addView(View(a), a.params(match, 0, 1f))
 
         // ---- KILL bar: summary on the left, button on the right
         val bar = LinearLayout(a).apply {
@@ -168,20 +152,6 @@ class HomePage(
         return root
     }
 
-    private fun vDivider() = View(a).apply { setBackgroundColor(Pal.mix(Pal.card, Pal.sub, 0.22f)) }
-
-    private fun statCell(caption: String, out: (TextView) -> Unit): LinearLayout {
-        val cell = LinearLayout(a).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-        }
-        val num = a.label("0", 20f, Pal.text, true)
-        out(num)
-        cell.addView(num)
-        cell.addView(a.label(caption, 11f, Pal.sub))
-        return cell
-    }
-
     private fun shortcut(kind: Int, title: String, out: (TextView) -> Unit, onClick: () -> Unit): LinearLayout {
         val card = LinearLayout(a).apply {
             orientation = LinearLayout.VERTICAL
@@ -207,24 +177,11 @@ class HomePage(
         return card
     }
 
-    /** Called from onResume: service status and kill statistics (the only data that changes outside the app). */
+    /** Called from onResume: service status (can change while the app is in the background). */
     fun onResume() {
         val on = ForceStopService.instance != null
         status.text = if (on) "Service is on" else "Service is off · tap to enable"
         dot.background = a.shape(if (on) Pal.green else Pal.red, 4)
-
-        val cal = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        val today = cal.timeInMillis
-        cal.add(Calendar.DAY_OF_YEAR, -6)
-        val weekStart = cal.timeInMillis
-        val kills = Store.kills(a)
-        statToday.text = kills.count { it.t >= today }.toString()
-        statWeek.text = kills.count { it.t >= weekStart }.toString()
     }
 
     /** Recalculates everything that depends on the app list, the whitelist and the filter. */
@@ -253,7 +210,6 @@ class HomePage(
             else -> "Running in the background"
         }
 
-        statProt.text = wl.size.toString()
         subMgr.text = if (loaded) "${AppRepo.apps.size} apps" else "…"
         subWl.text = "${wl.size} protected"
         subRun.text = if (loaded) "${running.size} running" else "…"
