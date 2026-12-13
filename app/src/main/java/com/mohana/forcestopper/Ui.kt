@@ -1,7 +1,10 @@
 package com.mohana.forcestopper
 
+import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -60,3 +63,23 @@ fun Context.dialog(): AlertDialog.Builder =
         if (Pal.dark) android.R.style.Theme_Material_Dialog_Alert
         else android.R.style.Theme_Material_Light_Dialog_Alert
     )
+
+/** Prominent disclosure shown before sending the user to the accessibility settings. */
+fun Activity.showAccessibilityDisclosure() {
+    dialog()
+        .setTitle("Accessibility Service API")
+        .setMessage(
+            "This app uses this API to automate the force-stop operation. " +
+                    "The service temporarily accesses window content to locate specific " +
+                    "buttons in the system settings. It may perform automated click " +
+                    "actions to complete this feature.\n\n" +
+                    "Data accessed through this API will never be collected or shared.\n\n" +
+                    "Tip: if the switch is greyed out, open this app's App info, tap the " +
+                    "three-dot menu and choose \"Allow restricted settings\"."
+        )
+        .setNegativeButton("Cancel", null)
+        .setPositiveButton("Continue") { _, _ ->
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+        }
+        .show()
+}
