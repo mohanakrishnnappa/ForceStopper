@@ -23,10 +23,12 @@ Or with Android Studio: open this folder, then Build, then Build APK(s).
 - **Filter icon (top right)**: choose *User apps*, *System apps* or both. Only the chosen kinds are
   counted, listed and killed. Choose both to kill system apps too (asks for confirmation).
 - **App manager**: every app. Protected apps have a *Protected* badge. Tap an app (or its shield) to protect it.
+
+**Settings** has the theme (light by default) and the accent color (green by default).
 - **White-list**: only protected apps. Tap the shield to remove protection (asks first).
 - **Running apps**: the running apps for the current filter. Protected ones are greyed out and skipped.
 
-Protected apps can also be added from **Settings, Protected apps**. They are never killed.
+Protected apps are never killed.
 
 ## Notes
 

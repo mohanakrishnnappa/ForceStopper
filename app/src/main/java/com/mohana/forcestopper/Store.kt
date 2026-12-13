@@ -17,10 +17,10 @@ object Store {
     private fun p(c: Context) =
         c.applicationContext.getSharedPreferences("fs_prefs", Context.MODE_PRIVATE)
 
-    // Theme: 0 = system, 1 = light, 2 = dark
-    fun themeMode(c: Context): Int = p(c).getInt("mode", 2)
+    // Theme: 0 = system, 1 = light, 2 = dark (default: light)
+    fun themeMode(c: Context): Int = p(c).getInt("mode", 1)
     fun setThemeMode(c: Context, m: Int) = p(c).edit().putInt("mode", m).apply()
-    fun accent(c: Context): Int = p(c).getInt("accent", 0)
+    fun accent(c: Context): Int = p(c).getInt("accent", 2) // 2 = Green
     fun setAccent(c: Context, i: Int) = p(c).edit().putInt("accent", i).apply()
 
     // Which kinds of running apps Home shows and kills (default: user apps only)
@@ -77,7 +77,7 @@ object Pal {
     val accentNames = listOf("Orange", "Blue", "Green", "Purple", "Pink", "Teal")
     val accentHex = listOf("#E8602C", "#2F80ED", "#27AE60", "#9B51E0", "#EB5C8B", "#00A6A6")
 
-    var dark = true
+    var dark = false
     var bg = 0
     var card = 0
     var cardSel = 0

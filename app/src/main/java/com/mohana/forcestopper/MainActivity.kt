@@ -36,7 +36,7 @@ class MainActivity : Activity() {
 
         home = HomePage(this, { openSub(it) }, { dataChanged() })
         stats = StatsPage(this)
-        settings = SettingsPage(this, { recreate() }, { openSub(it) }, { dataChanged() })
+        settings = SettingsPage(this) { recreate() }
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -63,7 +63,6 @@ class MainActivity : Activity() {
         super.onResume()
         home.onResume()
         stats.refresh()
-        settings.refresh()
         reload()
     }
 
@@ -84,7 +83,6 @@ class MainActivity : Activity() {
     /** Whitelist or filter changed: redraw everything that depends on them. */
     private fun dataChanged() {
         home.render()
-        settings.refresh()
         sub?.render()
     }
 
@@ -143,7 +141,7 @@ class MainActivity : Activity() {
         when (i) {
             0 -> home.render()
             1 -> stats.refresh()
-            else -> settings.refresh()
+            else -> {}
         }
     }
 }
