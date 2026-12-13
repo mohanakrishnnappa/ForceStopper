@@ -61,11 +61,15 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+<<<<<<< Updated upstream
 <<<<<<< HEAD
         home.onResume()
 =======
         home.refreshService()
 >>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
+=======
+        home.onResume()
+>>>>>>> Stashed changes
         stats.refresh()
         settings.refresh()
         reload()

@@ -86,7 +86,10 @@ fun Activity.showAccessibilityDisclosure() {
         }
         .show()
 }
+<<<<<<< Updated upstream
 <<<<<<< HEAD
+=======
+>>>>>>> Stashed changes
 
 /** Soft top-left to bottom-right gradient with rounded corners. */
 fun Context.gradient(c1: Int, c2: Int, radiusDp: Int): GradientDrawable =
@@ -105,5 +108,8 @@ fun View.pressEffect(scale: Float = 0.96f) {
         false
     }
 }
+<<<<<<< Updated upstream
 =======
 >>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
+=======
+>>>>>>> Stashed changes

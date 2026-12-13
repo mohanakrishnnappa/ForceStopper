@@ -8,6 +8,7 @@ import android.graphics.drawable.Drawable
 class AppItem(
     val label: String,
     val pkg: String,
+<<<<<<< Updated upstream
 <<<<<<< HEAD
     val stopped: Boolean,
     val system: Boolean,
@@ -22,6 +23,24 @@ class AppItem(
     val system: Boolean
 )
 >>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
+=======
+    val stopped: Boolean,
+    val system: Boolean,
+    private val iconLoader: () -> Drawable
+) {
+    private var cachedIcon: Drawable? = null
+
+    /** Decoded only when a list row actually needs it. */
+    val icon: Drawable
+        get() {
+            val c = cachedIcon
+            if (c != null) return c
+            val d = iconLoader()
+            cachedIcon = d
+            return d
+        }
+}
+>>>>>>> Stashed changes
 
 /** Shared list of launcher apps, loaded in the background and read by every page. */
 object AppRepo {
@@ -53,7 +72,10 @@ object AppRepo {
                         val sys = (ai.flags and ApplicationInfo.FLAG_SYSTEM) != 0 &&
                                 (ai.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0
                         val stopped = (ai.flags and FLAG_STOPPED) != 0
+<<<<<<< Updated upstream
 <<<<<<< HEAD
+=======
+>>>>>>> Stashed changes
                         AppItem(pm.getApplicationLabel(ai).toString(), ai.packageName, stopped, sys) {
                             try {
                                 pm.getApplicationIcon(ai)
@@ -61,6 +83,7 @@ object AppRepo {
                                 pm.defaultActivityIcon
                             }
                         }
+<<<<<<< Updated upstream
 =======
                         AppItem(
                             pm.getApplicationLabel(ai).toString(),
@@ -70,6 +93,8 @@ object AppRepo {
                             sys
                         )
 >>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
+=======
+>>>>>>> Stashed changes
                     }
                     .sortedBy { it.label.lowercase() }
             } catch (e: Exception) {

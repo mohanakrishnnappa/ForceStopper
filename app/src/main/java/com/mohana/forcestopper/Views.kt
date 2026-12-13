@@ -5,17 +5,23 @@ import android.animation.ValueAnimator
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.CornerPathEffect
+<<<<<<< Updated upstream
 <<<<<<< HEAD
+=======
+>>>>>>> Stashed changes
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
+<<<<<<< Updated upstream
 =======
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 >>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
+=======
+>>>>>>> Stashed changes
 import android.graphics.Typeface
 import android.view.View
 import android.view.animation.DecelerateInterpolator
@@ -196,7 +202,10 @@ class BarChartView(ctx: Context, private val labels: List<String>, private val v
     }
 }
 
+<<<<<<< Updated upstream
 <<<<<<< HEAD
+=======
+>>>>>>> Stashed changes
 /**
  * Hero counter: gradient heptagon with a soft halo, a pulsing ring and a count-up number.
  * Shapes and shaders are prepared once in onSizeChanged; the pulse only runs while visible.
@@ -268,6 +277,7 @@ class HexView(ctx: Context) : View(ctx) {
             val ang = Math.PI / 2 + i * 2 * Math.PI / n // one corner points down
             val x = cx + (radius * Math.cos(ang)).toFloat()
             val y = cy + (radius * Math.sin(ang)).toFloat()
+<<<<<<< Updated upstream
 =======
 /** Big heptagon with the number of apps inside, like the reference screenshot. */
 class HexView(ctx: Context) : View(ctx) {
@@ -283,6 +293,8 @@ class HexView(ctx: Context) : View(ctx) {
             val x = cx + (r * Math.cos(ang)).toFloat()
             val y = cy + (r * Math.sin(ang)).toFloat()
 >>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
+=======
+>>>>>>> Stashed changes
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
         }
         path.close()
@@ -290,7 +302,10 @@ class HexView(ctx: Context) : View(ctx) {
     }
 
     override fun onDraw(c: Canvas) {
+<<<<<<< Updated upstream
 <<<<<<< HEAD
+=======
+>>>>>>> Stashed changes
         if (r <= 0f) return
         val d = resources.displayMetrics.density
         p.pathEffect = corner
@@ -328,6 +343,7 @@ class HexView(ctx: Context) : View(ctx) {
         c.restore()
 
         // number + caption
+<<<<<<< Updated upstream
 =======
         val d = resources.displayMetrics.density
         val w = width.toFloat()
@@ -349,12 +365,17 @@ class HexView(ctx: Context) : View(ctx) {
         c.drawPath(poly(cx, cy, r * 0.78f), p)
 
 >>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
+=======
+>>>>>>> Stashed changes
         p.pathEffect = null
         p.color = Color.WHITE
         p.textAlign = Paint.Align.CENTER
         p.typeface = Typeface.DEFAULT_BOLD
         p.textSize = r * 0.62f
+<<<<<<< Updated upstream
 <<<<<<< HEAD
+=======
+>>>>>>> Stashed changes
         c.drawText(if (loading) "…" else Math.round(shown).toString(), cx, cy + r * 0.1f, p)
         p.typeface = Typeface.DEFAULT
         p.alpha = 220
@@ -362,6 +383,7 @@ class HexView(ctx: Context) : View(ctx) {
         c.drawText(caption, cx, cy + r * 0.42f, p)
     }
 
+<<<<<<< Updated upstream
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         if (isShown && !pulser.isStarted) pulser.start()
@@ -370,17 +392,41 @@ class HexView(ctx: Context) : View(ctx) {
     override fun onVisibilityAggregated(isVisible: Boolean) {
         super.onVisibilityAggregated(isVisible)
         if (isVisible) {
+=======
+    /** Runs the pulse only while this view is really on screen. */
+    private fun syncPulse() {
+        if (isShown && windowVisibility == View.VISIBLE) {
+>>>>>>> Stashed changes
             if (!pulser.isStarted) pulser.start()
         } else {
             pulser.cancel() // no animation work while the tab is hidden
         }
     }
 
+<<<<<<< Updated upstream
+=======
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        syncPulse()
+    }
+
+    override fun onVisibilityChanged(changedView: View, visibility: Int) {
+        super.onVisibilityChanged(changedView, visibility)
+        syncPulse()
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        syncPulse()
+    }
+
+>>>>>>> Stashed changes
     override fun onDetachedFromWindow() {
         pulser.cancel()
         counter?.cancel()
         super.onDetachedFromWindow()
     }
+<<<<<<< Updated upstream
 =======
         c.drawText(number, cx, cy + r * 0.1f, p)
         p.typeface = Typeface.DEFAULT
@@ -388,6 +434,8 @@ class HexView(ctx: Context) : View(ctx) {
         c.drawText(caption, cx, cy + r * 0.42f, p)
     }
 >>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
+=======
+>>>>>>> Stashed changes
 }
 
 /** Small line icons used on the Home page and page headers. */

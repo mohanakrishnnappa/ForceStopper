@@ -6,21 +6,29 @@ import android.graphics.Typeface
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+<<<<<<< Updated upstream
 <<<<<<< HEAD
 import android.view.animation.DecelerateInterpolator
 =======
 >>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
+=======
+import android.view.animation.DecelerateInterpolator
+>>>>>>> Stashed changes
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+<<<<<<< Updated upstream
 <<<<<<< HEAD
+=======
+>>>>>>> Stashed changes
 import java.util.Calendar
 
 /**
  * Home: header with service status + filter chip, animated hexagon counter,
  * stats strip, three shortcut cards and the KILL bar.
  * The filter chip picks User apps, System apps or both; only those are counted and killed.
+<<<<<<< Updated upstream
 =======
 
 /**
@@ -28,6 +36,8 @@ import java.util.Calendar
  * (App manager / White-list / Running apps) and the KILL button.
  * The filter icon (top right) picks User apps, System apps or both.
 >>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
+=======
+>>>>>>> Stashed changes
  */
 class HomePage(
     private val a: Activity,
@@ -35,7 +45,10 @@ class HomePage(
     private val onFilterChanged: () -> Unit
 ) {
     private lateinit var hex: HexView
+<<<<<<< Updated upstream
 <<<<<<< HEAD
+=======
+>>>>>>> Stashed changes
     private lateinit var hint: TextView
     private lateinit var chipText: TextView
     private lateinit var dot: View
@@ -66,6 +79,7 @@ class HomePage(
         }
 
         // ---- Header: logo, title + service status, filter chip
+<<<<<<< Updated upstream
 =======
     private lateinit var caption: TextView
     private lateinit var dot: View
@@ -86,11 +100,16 @@ class HomePage(
 
         // Header: home icon, title, filter icon on the right
 >>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
+=======
+>>>>>>> Stashed changes
         val header = LinearLayout(a).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
+<<<<<<< Updated upstream
 <<<<<<< HEAD
+=======
+>>>>>>> Stashed changes
         header.addView(LogoView(a), a.params(a.dp(40), a.dp(40)))
         val titles = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
         titles.addView(a.label("Force Stopper", 19f, Pal.text, true))
@@ -185,6 +204,7 @@ class HomePage(
         }
         killBtn.addView(GlyphView(a, GlyphView.STOP).apply { color = Color.WHITE }, a.params(a.dp(24), a.dp(24)))
         killBtn.addView(
+<<<<<<< Updated upstream
 =======
         header.addView(GlyphView(a, GlyphView.HOME).apply { color = Pal.sub }, a.params(a.dp(28), a.dp(28)))
         header.addView(a.label("Home", 22f, Pal.text, true), a.params(0, wrap, 1f, 16))
@@ -252,6 +272,8 @@ class HomePage(
         fab.addView(GlyphView(a, GlyphView.STOP).apply { color = Color.WHITE }, a.params(a.dp(24), a.dp(24)))
         fab.addView(
 >>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
+=======
+>>>>>>> Stashed changes
             TextView(a).apply {
                 text = "KILL"
                 textSize = 15f
@@ -261,6 +283,7 @@ class HomePage(
             },
             a.params(wrap, wrap, 0f, 12)
         )
+<<<<<<< Updated upstream
 <<<<<<< HEAD
         bar.addView(killBtn, a.params(wrap, wrap))
         root.addView(bar, a.params(match, wrap, 0f, 0, 16))
@@ -273,11 +296,19 @@ class HomePage(
             }
         )
 >>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
+=======
+        bar.addView(killBtn, a.params(wrap, wrap))
+        root.addView(bar, a.params(match, wrap, 0f, 0, 16))
+        sections.add(bar)
+>>>>>>> Stashed changes
 
         return root
     }
 
+<<<<<<< Updated upstream
 <<<<<<< HEAD
+=======
+>>>>>>> Stashed changes
     private fun vDivider() = View(a).apply { setBackgroundColor(Pal.mix(Pal.card, Pal.sub, 0.22f)) }
 
     private fun statCell(caption: String, out: (TextView) -> Unit): LinearLayout {
@@ -338,6 +369,7 @@ class HomePage(
     }
 
     /** Recalculates everything that depends on the app list, the whitelist and the filter. */
+<<<<<<< Updated upstream
 =======
     private fun divider() = View(a).apply { setBackgroundColor(Pal.mix(Pal.bg, Pal.sub, 0.2f)) }
 
@@ -366,13 +398,18 @@ class HomePage(
 
     /** Recalculates the counter from the shared app list, the whitelist and the filter. */
 >>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
+=======
+>>>>>>> Stashed changes
     fun render() {
         val user = Store.showUser(a)
         val sys = Store.showSystem(a)
         val wl = Store.whitelist(a)
         val running = AppRepo.running(user, sys)
         targets = running.filter { !wl.contains(it.pkg) }
+<<<<<<< Updated upstream
 <<<<<<< HEAD
+=======
+>>>>>>> Stashed changes
         val n = targets.size
         val skipped = running.size - n
         val loaded = AppRepo.loaded
@@ -423,6 +460,7 @@ class HomePage(
                 .setStartDelay(i * 60L).setDuration(380)
                 .setInterpolator(DecelerateInterpolator()).start()
         }
+<<<<<<< Updated upstream
 =======
         val skipped = running.size - targets.size
 
@@ -438,6 +476,8 @@ class HomePage(
         caption.text = if (skipped > 0) "$kind · $skipped protected" else kind
         refreshService()
 >>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
+=======
+>>>>>>> Stashed changes
     }
 
     private fun showFilter() {
