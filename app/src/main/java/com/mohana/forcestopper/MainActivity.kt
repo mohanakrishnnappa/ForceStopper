@@ -62,6 +62,9 @@ class MainActivity : Activity() {
     private val selected = LinkedHashSet<String>()
     private var showSystem = false
     private var loading = true
+    private var loadId = 0
+    // ApplicationInfo.FLAG_STOPPED: set for apps never opened or already force-stopped
+    private val flagStopped = 0x00200000
     private val adapter = AppAdapter()
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -213,7 +216,6 @@ class MainActivity : Activity() {
         setContentView(root)
         updateSysBtn()
         updateCount()
-        loadApps()
     }
 
     override fun onResume() {
@@ -223,6 +225,7 @@ class MainActivity : Activity() {
         else "Service is OFF. Enable it first."
         dot.background = shape(if (on) green else red, 5)
         enableBtn.text = if (on) "Settings" else "Enable"
+        loadApps() // refresh so already-stopped apps disappear
     }
 
     private fun updateSysBtn() {
@@ -249,7 +252,7 @@ class MainActivity : Activity() {
         val q = search.text.toString().trim().lowercase()
         shown = if (q.isEmpty()) allApps
         else allApps.filter { it.label.lowercase().contains(q) || it.pkg.lowercase().contains(q) }
-        emptyText.text = if (loading) "Loading apps…" else "No apps found"
+        emptyText.text = if (loading) "Loading apps…" else "No running apps found"
         adapter.notifyDataSetChanged()
         updateCount()
     }
@@ -258,6 +261,7 @@ class MainActivity : Activity() {
         loading = true
         applyFilter()
         val includeSystem = showSystem
+        val myId = ++loadId
         Thread {
             val pm = packageManager
             val launcher = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
@@ -265,13 +269,15 @@ class MainActivity : Activity() {
                 .map { it.activityInfo.applicationInfo }
                 .distinctBy { it.packageName }
                 .filter {
-                    it.packageName != packageName && (includeSystem ||
+                    it.packageName != packageName &&
+                            (it.flags and flagStopped) == 0 && (includeSystem ||
                             (it.flags and ApplicationInfo.FLAG_SYSTEM) == 0 ||
                             (it.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0)
                 }
                 .map { AppItem(pm.getApplicationLabel(it).toString(), it.packageName, pm.getApplicationIcon(it)) }
                 .sortedBy { it.label.lowercase() }
             runOnUiThread {
+                if (myId != loadId) return@runOnUiThread
                 allApps = result
                 selected.retainAll(result.map { it.pkg }.toSet())
                 loading = false
