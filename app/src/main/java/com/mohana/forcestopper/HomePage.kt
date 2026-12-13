@@ -6,17 +6,28 @@ import android.graphics.Typeface
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+<<<<<<< HEAD
 import android.view.animation.DecelerateInterpolator
+=======
+>>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+<<<<<<< HEAD
 import java.util.Calendar
 
 /**
  * Home: header with service status + filter chip, animated hexagon counter,
  * stats strip, three shortcut cards and the KILL bar.
  * The filter chip picks User apps, System apps or both; only those are counted and killed.
+=======
+
+/**
+ * Home: big counter of running apps, three shortcut buttons
+ * (App manager / White-list / Running apps) and the KILL button.
+ * The filter icon (top right) picks User apps, System apps or both.
+>>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
  */
 class HomePage(
     private val a: Activity,
@@ -24,6 +35,7 @@ class HomePage(
     private val onFilterChanged: () -> Unit
 ) {
     private lateinit var hex: HexView
+<<<<<<< HEAD
     private lateinit var hint: TextView
     private lateinit var chipText: TextView
     private lateinit var dot: View
@@ -54,10 +66,31 @@ class HomePage(
         }
 
         // ---- Header: logo, title + service status, filter chip
+=======
+    private lateinit var caption: TextView
+    private lateinit var dot: View
+    private lateinit var status: TextView
+
+    private var targets: List<AppItem> = emptyList()
+
+    val view: FrameLayout = build()
+
+    private fun build(): FrameLayout {
+        val match = ViewGroup.LayoutParams.MATCH_PARENT
+        val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
+
+        val column = LinearLayout(a).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(a.dp(16), a.dp(12), a.dp(16), a.dp(8))
+        }
+
+        // Header: home icon, title, filter icon on the right
+>>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
         val header = LinearLayout(a).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
+<<<<<<< HEAD
         header.addView(LogoView(a), a.params(a.dp(40), a.dp(40)))
         val titles = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
         titles.addView(a.label("Force Stopper", 19f, Pal.text, true))
@@ -152,6 +185,73 @@ class HomePage(
         }
         killBtn.addView(GlyphView(a, GlyphView.STOP).apply { color = Color.WHITE }, a.params(a.dp(24), a.dp(24)))
         killBtn.addView(
+=======
+        header.addView(GlyphView(a, GlyphView.HOME).apply { color = Pal.sub }, a.params(a.dp(28), a.dp(28)))
+        header.addView(a.label("Home", 22f, Pal.text, true), a.params(0, wrap, 1f, 16))
+        val filterBtn = FrameLayout(a).apply {
+            setOnClickListener { showFilter() }
+            addView(
+                GlyphView(a, GlyphView.FILTER).apply { color = Pal.sub },
+                FrameLayout.LayoutParams(a.dp(26), a.dp(26), Gravity.CENTER)
+            )
+        }
+        header.addView(filterBtn, a.params(a.dp(44), a.dp(44)))
+        column.addView(header, a.params(match, wrap))
+
+        // Counter
+        val center = LinearLayout(a).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        hex = HexView(a)
+        center.addView(hex, a.params(a.dp(250), a.dp(250)))
+        caption = a.label("", 13f, Pal.sub).apply { gravity = Gravity.CENTER }
+        center.addView(caption, a.params(wrap, wrap, 0f, 0, 10))
+
+        val statusRow = LinearLayout(a).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = a.shape(Pal.card, 20)
+            setPadding(a.dp(14), a.dp(8), a.dp(14), a.dp(8))
+            setOnClickListener { if (ForceStopService.instance == null) a.showAccessibilityDisclosure() }
+        }
+        dot = View(a)
+        statusRow.addView(dot, a.params(a.dp(8), a.dp(8)))
+        status = a.label("", 12f, Pal.sub)
+        statusRow.addView(status, a.params(wrap, wrap, 0f, 8))
+        center.addView(statusRow, a.params(wrap, wrap, 0f, 0, 12))
+        column.addView(center, a.params(match, 0, 1f))
+
+        column.addView(divider(), a.params(match, a.dp(1)))
+
+        // Three shortcut buttons (separate from the footer bar)
+        val buttons = LinearLayout(a).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, a.dp(18), 0, a.dp(18))
+        }
+        buttons.addView(shortcut(GlyphView.GRID, "App manager") { onOpen(AppsPage.MANAGER) }, a.params(0, wrap, 1f))
+        buttons.addView(shortcut(GlyphView.SHIELD, "White-list") { onOpen(AppsPage.WHITELIST) }, a.params(0, wrap, 1f))
+        buttons.addView(shortcut(GlyphView.LIST, "Running apps") { onOpen(AppsPage.RUNNING) }, a.params(0, wrap, 1f))
+        column.addView(buttons, a.params(match, wrap))
+
+        // room for the KILL button
+        column.addView(View(a), a.params(match, a.dp(84)))
+
+        val root = FrameLayout(a)
+        root.addView(column, FrameLayout.LayoutParams(match, match))
+
+        // KILL button, bottom right
+        val fab = LinearLayout(a).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = a.shape(Pal.accent, 30)
+            elevation = a.dp(6).toFloat()
+            setPadding(a.dp(22), a.dp(15), a.dp(28), a.dp(15))
+            setOnClickListener { kill() }
+        }
+        fab.addView(GlyphView(a, GlyphView.STOP).apply { color = Color.WHITE }, a.params(a.dp(24), a.dp(24)))
+        fab.addView(
+>>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
             TextView(a).apply {
                 text = "KILL"
                 textSize = 15f
@@ -161,13 +261,23 @@ class HomePage(
             },
             a.params(wrap, wrap, 0f, 12)
         )
+<<<<<<< HEAD
         bar.addView(killBtn, a.params(wrap, wrap))
         root.addView(bar, a.params(match, wrap, 0f, 0, 16))
         sections.add(bar)
+=======
+        root.addView(
+            fab,
+            FrameLayout.LayoutParams(wrap, wrap, Gravity.BOTTOM or Gravity.END).apply {
+                setMargins(0, 0, a.dp(20), a.dp(20))
+            }
+        )
+>>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
 
         return root
     }
 
+<<<<<<< HEAD
     private fun vDivider() = View(a).apply { setBackgroundColor(Pal.mix(Pal.card, Pal.sub, 0.22f)) }
 
     private fun statCell(caption: String, out: (TextView) -> Unit): LinearLayout {
@@ -228,12 +338,41 @@ class HomePage(
     }
 
     /** Recalculates everything that depends on the app list, the whitelist and the filter. */
+=======
+    private fun divider() = View(a).apply { setBackgroundColor(Pal.mix(Pal.bg, Pal.sub, 0.2f)) }
+
+    private fun shortcut(kind: Int, text: String, onClick: () -> Unit): LinearLayout {
+        val cell = LinearLayout(a).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setOnClickListener { onClick() }
+        }
+        val circle = FrameLayout(a).apply { background = a.shape(Pal.card, 32) }
+        circle.addView(
+            GlyphView(a, kind).apply { color = Pal.sub },
+            FrameLayout.LayoutParams(a.dp(28), a.dp(28), Gravity.CENTER)
+        )
+        cell.addView(circle, a.params(a.dp(64), a.dp(64)))
+        cell.addView(a.label(text, 13f, Pal.sub), a.params(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0f, 0, 8))
+        return cell
+    }
+
+    /** Service status line. Called from onResume. */
+    fun refreshService() {
+        val on = ForceStopService.instance != null
+        status.text = if (on) "Service is ON" else "Service is OFF. Tap to enable"
+        dot.background = a.shape(if (on) Pal.green else Pal.red, 4)
+    }
+
+    /** Recalculates the counter from the shared app list, the whitelist and the filter. */
+>>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
     fun render() {
         val user = Store.showUser(a)
         val sys = Store.showSystem(a)
         val wl = Store.whitelist(a)
         val running = AppRepo.running(user, sys)
         targets = running.filter { !wl.contains(it.pkg) }
+<<<<<<< HEAD
         val n = targets.size
         val skipped = running.size - n
         val loaded = AppRepo.loaded
@@ -284,6 +423,21 @@ class HomePage(
                 .setStartDelay(i * 60L).setDuration(380)
                 .setInterpolator(DecelerateInterpolator()).start()
         }
+=======
+        val skipped = running.size - targets.size
+
+        hex.number = if (AppRepo.loaded) targets.size.toString() else "…"
+        hex.caption = if (targets.size == 1) "App" else "Apps"
+        hex.invalidate()
+
+        val kind = when {
+            user && sys -> "User + system apps"
+            sys -> "System apps only"
+            else -> "User apps only"
+        }
+        caption.text = if (skipped > 0) "$kind · $skipped protected" else kind
+        refreshService()
+>>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
     }
 
     private fun showFilter() {

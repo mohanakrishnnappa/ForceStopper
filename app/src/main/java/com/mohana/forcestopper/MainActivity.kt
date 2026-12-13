@@ -61,7 +61,11 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+<<<<<<< HEAD
         home.onResume()
+=======
+        home.refreshService()
+>>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
         stats.refresh()
         settings.refresh()
         reload()

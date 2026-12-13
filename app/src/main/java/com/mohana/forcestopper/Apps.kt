@@ -8,6 +8,7 @@ import android.graphics.drawable.Drawable
 class AppItem(
     val label: String,
     val pkg: String,
+<<<<<<< HEAD
     val stopped: Boolean,
     val system: Boolean,
     iconLoader: () -> Drawable
@@ -15,6 +16,12 @@ class AppItem(
     /** Decoded only when a list row actually needs it. */
     val icon: Drawable by lazy(iconLoader)
 }
+=======
+    val icon: Drawable,
+    val stopped: Boolean,
+    val system: Boolean
+)
+>>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
 
 /** Shared list of launcher apps, loaded in the background and read by every page. */
 object AppRepo {
@@ -46,6 +53,7 @@ object AppRepo {
                         val sys = (ai.flags and ApplicationInfo.FLAG_SYSTEM) != 0 &&
                                 (ai.flags and ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0
                         val stopped = (ai.flags and FLAG_STOPPED) != 0
+<<<<<<< HEAD
                         AppItem(pm.getApplicationLabel(ai).toString(), ai.packageName, stopped, sys) {
                             try {
                                 pm.getApplicationIcon(ai)
@@ -53,6 +61,15 @@ object AppRepo {
                                 pm.defaultActivityIcon
                             }
                         }
+=======
+                        AppItem(
+                            pm.getApplicationLabel(ai).toString(),
+                            ai.packageName,
+                            pm.getApplicationIcon(ai),
+                            stopped,
+                            sys
+                        )
+>>>>>>> 7b5e53ac9f7a8f7c52c566d50b9c131e595882c2
                     }
                     .sortedBy { it.label.lowercase() }
             } catch (e: Exception) {
