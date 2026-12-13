@@ -88,7 +88,7 @@ class StatsPage(private val a: Activity) {
         box.addView(a.label("MOST STOPPED", 12f, Pal.sub, true), a.params(wrap, wrap, 0f, 4, 20))
         if (week.isEmpty()) {
             val empty = a.card()
-            empty.addView(a.label("Nothing stopped yet. Use the Stopper tab and your stats will appear here.", 13f, Pal.sub))
+            empty.addView(a.label("Nothing stopped yet. Tap KILL on the Home tab and your stats will appear here.", 13f, Pal.sub))
             box.addView(empty, a.params(match, wrap, 0f, 0, 8))
         } else {
             val top = week.groupBy { it.pkg }.entries.sortedByDescending { it.value.size }.take(5)

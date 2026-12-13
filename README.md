@@ -13,9 +13,20 @@ Or with Android Studio: open this folder, then Build, then Build APK(s).
 
 ## Use
 
-1. Open the app, tap **Enable accessibility service**, then Continue, then turn on **Force Stopper**.
+1. Open the app. On **Home**, tap the red **Service is OFF** chip, then Continue, then turn on **Force Stopper**.
    If the switch is greyed out: phone Settings, Apps, Force Stopper, three-dot menu, **Allow restricted settings**.
-2. Tick the apps, tap **Force stop selected**. It opens each App info screen and taps the buttons itself.
+2. The big hexagon shows how many running apps will be killed. Tap **KILL** (bottom right).
+   It opens each App info screen and taps the buttons itself.
+
+### Home screen
+
+- **Filter icon (top right)**: choose *User apps*, *System apps* or both. Only the chosen kinds are
+  counted, listed and killed. Choose both to kill system apps too (asks for confirmation).
+- **App manager**: every app. Protected apps have a *Protected* badge. Tap an app (or its shield) to protect it.
+- **White-list**: only protected apps. Tap the shield to remove protection (asks first).
+- **Running apps**: the running apps for the current filter. Protected ones are greyed out and skipped.
+
+Protected apps can also be added from **Settings, Protected apps**. They are never killed.
 
 ## Notes
 

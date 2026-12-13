@@ -23,6 +23,12 @@ object Store {
     fun accent(c: Context): Int = p(c).getInt("accent", 0)
     fun setAccent(c: Context, i: Int) = p(c).edit().putInt("accent", i).apply()
 
+    // Which kinds of running apps Home shows and kills (default: user apps only)
+    fun showUser(c: Context): Boolean = p(c).getBoolean("f_user", true)
+    fun showSystem(c: Context): Boolean = p(c).getBoolean("f_sys", false)
+    fun setFilter(c: Context, user: Boolean, system: Boolean) =
+        p(c).edit().putBoolean("f_user", user).putBoolean("f_sys", system).apply()
+
     // Whitelist
     fun whitelist(c: Context): Set<String> =
         HashSet(p(c).getStringSet("wl", emptySet()) ?: emptySet())

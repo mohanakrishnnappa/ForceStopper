@@ -7,8 +7,13 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
-/** Tab 3: theme (system / light / dark), accent color and whitelist info. */
-class SettingsPage(private val a: Activity, private val onThemeChanged: () -> Unit) {
+/** Tab 3: theme (system / light / dark), accent color and protected (whitelist) apps. */
+class SettingsPage(
+    private val a: Activity,
+    private val onThemeChanged: () -> Unit,
+    private val onOpen: (Int) -> Unit,
+    private val onChanged: () -> Unit
+) {
 
     private val wlCount: TextView = a.label("", 13f, Pal.sub)
 
@@ -76,32 +81,31 @@ class SettingsPage(private val a: Activity, private val onThemeChanged: () -> Un
         colorCard.addView(grid)
         box.addView(colorCard, a.params(match, wrap, 0f, 0, 8))
 
-        // Whitelist
-        box.addView(a.label("WHITELIST", 12f, Pal.sub, true), a.params(wrap, wrap, 0f, 4, 20))
+        // Protected apps (whitelist)
+        box.addView(a.label("PROTECTED APPS", 12f, Pal.sub, true), a.params(wrap, wrap, 0f, 4, 20))
         val wlCard = a.card()
-        val wlRow = LinearLayout(a).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
         val wlTexts = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
-        wlTexts.addView(a.label("Protected apps", 15f, Pal.text, true))
+        wlTexts.addView(a.label("White-list", 15f, Pal.text, true))
         wlTexts.addView(wlCount)
-        wlRow.addView(wlTexts, a.params(0, wrap, 1f))
-        wlRow.addView(a.pill("Clear all", false) {
+        wlCard.addView(wlTexts)
+        val wlButtons = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL }
+        wlButtons.addView(a.pill("Add apps", true) { onOpen(AppsPage.MANAGER) }, a.params(wrap, wrap))
+        wlButtons.addView(a.pill("View list", false) { onOpen(AppsPage.WHITELIST) }, a.params(wrap, wrap, 0f, 8))
+        wlButtons.addView(a.pill("Clear all", false) {
             if (Store.whitelist(a).isEmpty()) return@pill
             a.dialog()
                 .setTitle("Clear whitelist?")
-                .setMessage("All protected apps can be force-stopped again.")
+                .setMessage("All protected apps can be killed again.")
                 .setNegativeButton("Cancel", null)
                 .setPositiveButton("Clear") { _, _ ->
                     Store.clearWhitelist(a)
-                    refresh()
+                    onChanged()
                 }
                 .show()
-        }, a.params(wrap, wrap))
-        wlCard.addView(wlRow)
+        }, a.params(wrap, wrap, 0f, 8))
+        wlCard.addView(wlButtons, a.params(wrap, wrap, 0f, 0, 12))
         wlCard.addView(
-            a.label("Tap the shield next to any app in the Stopper tab to protect it. Protected apps are never force-stopped.", 12f, Pal.sub),
+            a.label("Protected apps are never killed. Pick them with Add apps, or tap a shield in the App manager. Remove protection from the White-list page on Home.", 12f, Pal.sub),
             a.params(wrap, wrap, 0f, 0, 10)
         )
         box.addView(wlCard, a.params(match, wrap, 0f, 0, 8))

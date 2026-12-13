@@ -9,16 +9,18 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 
-/** Shell with the 3-tab footer bar: Stopper, Stats, Settings. */
+/** Shell with the 3-tab footer bar: Home, Stats, Settings. Sub pages open on top of the tabs. */
 class MainActivity : Activity() {
 
     companion object {
         var lastTab = 0
     }
 
-    private lateinit var stopper: StopperPage
+    private lateinit var home: HomePage
     private lateinit var stats: StatsPage
     private lateinit var settings: SettingsPage
+    private lateinit var subHost: FrameLayout
+    private var sub: AppsPage? = null
     private val pages = ArrayList<View>()
     private val navItems = ArrayList<LinearLayout>()
     private val navIcons = ArrayList<NavIcon>()
@@ -32,19 +34,21 @@ class MainActivity : Activity() {
         val match = ViewGroup.LayoutParams.MATCH_PARENT
         val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
 
-        stopper = StopperPage(this)
+        home = HomePage(this, { openSub(it) }, { dataChanged() })
         stats = StatsPage(this)
-        settings = SettingsPage(this) { recreate() }
+        settings = SettingsPage(this, { recreate() }, { openSub(it) }, { dataChanged() })
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Pal.bg)
         }
         val frame = FrameLayout(this)
-        pages.add(stopper.view)
+        pages.add(home.view)
         pages.add(stats.view)
         pages.add(settings.view)
         for (p in pages) frame.addView(p, FrameLayout.LayoutParams(match, match))
+        subHost = FrameLayout(this).apply { visibility = View.GONE }
+        frame.addView(subHost, FrameLayout.LayoutParams(match, match))
         root.addView(frame, LinearLayout.LayoutParams(match, 0, 1f))
 
         val line = View(this).apply { setBackgroundColor(Pal.mix(Pal.bg, Pal.sub, 0.2f)) }
@@ -57,14 +61,46 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        stopper.refresh()
+        home.onResume()
         stats.refresh()
         settings.refresh()
+        reload()
     }
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (lastTab != 0) select(0) else super.onBackPressed()
+        when {
+            sub != null -> closeSub()
+            lastTab != 0 -> select(0)
+            else -> super.onBackPressed()
+        }
+    }
+
+    /** Re-reads the installed / running apps, then refreshes every page that shows them. */
+    private fun reload() {
+        AppRepo.load(this) { dataChanged() }
+    }
+
+    /** Whitelist or filter changed: redraw everything that depends on them. */
+    private fun dataChanged() {
+        home.render()
+        settings.refresh()
+        sub?.render()
+    }
+
+    private fun openSub(mode: Int) {
+        val page = AppsPage(this, mode, { closeSub() }, { dataChanged() }, { openSub(AppsPage.MANAGER) })
+        sub = page
+        subHost.removeAllViews()
+        subHost.addView(page.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        subHost.visibility = View.VISIBLE
+        page.render()
+    }
+
+    private fun closeSub() {
+        sub = null
+        subHost.removeAllViews()
+        subHost.visibility = View.GONE
     }
 
     private fun buildNav(): LinearLayout {
@@ -73,7 +109,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Pal.card)
             setPadding(dp(8), dp(8), dp(8), dp(8))
         }
-        val names = listOf("Stopper", "Stats", "Settings")
+        val names = listOf("Home", "Stats", "Settings")
         for (i in names.indices) {
             val icon = NavIcon(this, i)
             val tv = label(names[i], 11f, Pal.sub, true)
@@ -94,6 +130,7 @@ class MainActivity : Activity() {
     }
 
     private fun select(i: Int) {
+        closeSub()
         lastTab = i
         for (idx in pages.indices) {
             pages[idx].visibility = if (idx == i) View.VISIBLE else View.GONE
@@ -104,7 +141,7 @@ class MainActivity : Activity() {
             navItems[idx].background = if (on) shape(Pal.mix(Pal.card, Pal.accent, 0.16f), 14) else null
         }
         when (i) {
-            0 -> stopper.onShown()
+            0 -> home.render()
             1 -> stats.refresh()
             else -> settings.refresh()
         }
