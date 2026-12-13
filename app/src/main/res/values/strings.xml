@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Force Stopper</string>
+    <string name="service_desc">Used only to press the Force stop and OK buttons on the system App info screen for the apps you select. No data is collected or shared.</string>
+</resources>
