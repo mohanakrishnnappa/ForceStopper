@@ -14,6 +14,7 @@ class MainActivity : Activity() {
 
     companion object {
         var lastTab = 0
+        var lastSub = -1 // sub page open when the activity was last closed (-1 = none)
     }
 
     private lateinit var home: HomePage
@@ -56,7 +57,9 @@ class MainActivity : Activity() {
         root.addView(buildNav(), LinearLayout.LayoutParams(match, wrap))
 
         setContentView(root)
+        val restoreSub = lastSub
         select(lastTab)
+        if (restoreSub >= 0) openSub(restoreSub)
     }
 
     override fun onResume() {
@@ -89,6 +92,7 @@ class MainActivity : Activity() {
     private fun openSub(mode: Int) {
         val page = AppsPage(this, mode, { closeSub() }, { dataChanged() }, { openSub(AppsPage.MANAGER) })
         sub = page
+        lastSub = mode
         subHost.removeAllViews()
         subHost.addView(page.view, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         subHost.visibility = View.VISIBLE
@@ -97,6 +101,7 @@ class MainActivity : Activity() {
 
     private fun closeSub() {
         sub = null
+        lastSub = -1
         subHost.removeAllViews()
         subHost.visibility = View.GONE
     }

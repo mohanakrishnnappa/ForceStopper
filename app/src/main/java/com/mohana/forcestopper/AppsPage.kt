@@ -16,6 +16,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
+import android.widget.Toast
 
 /**
  * Sub page opened from Home or Settings.
@@ -41,7 +42,8 @@ class AppsPage(
         val name: TextView,
         val badge: TextView,
         val sub: TextView,
-        val shield: ShieldView
+        val shield: ShieldView,
+        val stop: TextView
     )
 
     private lateinit var subtitle: TextView
@@ -173,6 +175,20 @@ class AppsPage(
         }
     }
 
+    /** Force-stops only the tapped app. */
+    private fun stopOne(app: AppItem) {
+        val svc = ForceStopService.instance
+        if (svc == null) {
+            a.showAccessibilityDisclosure()
+            return
+        }
+        if (wl.contains(app.pkg)) {
+            Toast.makeText(a, "${app.label} is protected. Remove protection to stop it.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        svc.start(listOf(app.pkg))
+    }
+
     private fun protect(app: AppItem) {
         Store.setWhitelisted(a, app.pkg, true)
         onChanged()
@@ -233,7 +249,20 @@ class AppsPage(
 
             val shield = ShieldView(a)
             row.addView(shield, a.params(a.dp(40), a.dp(40), 0f, 4))
-            row.tag = Holder(icon, name, badge, sub, shield)
+
+            // Running apps page only: force-stops just this one app
+            val stop = TextView(a).apply {
+                text = "Stop"
+                textSize = 12f
+                setTextColor(Color.WHITE)
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER
+                background = a.shape(Pal.accent, 18)
+                setPadding(a.dp(14), a.dp(8), a.dp(14), a.dp(8))
+                visibility = View.GONE
+            }
+            row.addView(stop, a.params(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0f, 4))
+            row.tag = Holder(icon, name, badge, sub, shield, stop)
             return row
         }
 
@@ -250,7 +279,10 @@ class AppsPage(
 
             if (mode == RUNNING) {
                 h.shield.visibility = View.GONE
+                h.stop.visibility = View.VISIBLE
+                h.stop.setOnClickListener { stopOne(item) }
             } else {
+                h.stop.visibility = View.GONE
                 h.shield.visibility = View.VISIBLE
                 h.shield.on = prot
                 h.shield.invalidate()
