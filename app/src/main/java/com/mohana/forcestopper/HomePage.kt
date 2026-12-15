@@ -54,7 +54,13 @@ class HomePage(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        header.addView(LogoView(a), a.params(a.dp(40), a.dp(40)))
+        header.addView(
+            android.widget.ImageView(a).apply {
+                setImageResource(R.drawable.splash_icon)
+                scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
+            },
+            a.params(a.dp(40), a.dp(40))
+        )
         val titles = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
         titles.addView(a.label("Force Stopper", 19f, Pal.text, true))
         val statusRow = LinearLayout(a).apply {

@@ -43,12 +43,14 @@ class AppsPage(
         val badge: TextView,
         val sub: TextView,
         val shield: ShieldView,
-        val stop: TextView
+        val stop: View
     )
 
     private lateinit var subtitle: TextView
     private lateinit var search: EditText
     private lateinit var emptyText: TextView
+    private lateinit var protectedToggle: TextView
+    private var showProtected = false // Running apps page: protected apps stay hidden until tapped
 
     private var items: List<AppItem> = emptyList()
     private var wl: Set<String> = emptySet()
@@ -115,6 +117,13 @@ class AppsPage(
         }
         root.addView(search, a.params(match, wrap, 0f, 0, 12))
 
+        // Running apps page: tap to show / hide the protected apps
+        protectedToggle = a.pill("", false) {
+            showProtected = !showProtected
+            render()
+        }.apply { visibility = View.GONE }
+        root.addView(protectedToggle, a.params(wrap, wrap, 0f, 0, 10))
+
         // List
         val list = ListView(a).apply {
             divider = ColorDrawable(Color.TRANSPARENT)
@@ -145,7 +154,14 @@ class AppsPage(
             else -> AppRepo.running(Store.showUser(a), Store.showSystem(a))
                 .sortedBy { wl.contains(it.pkg) } // protected apps go to the bottom
         }
-        items = base.filter {
+        val protectedCount = if (mode == RUNNING) base.count { wl.contains(it.pkg) } else 0
+        if (mode == RUNNING) {
+            protectedToggle.visibility = if (protectedCount > 0) View.VISIBLE else View.GONE
+            protectedToggle.text = if (showProtected) "Hide protected apps ($protectedCount)" else "Show protected apps ($protectedCount)"
+            a.stylePill(protectedToggle, showProtected)
+        }
+        val shown = if (mode == RUNNING && !showProtected) base.filter { !wl.contains(it.pkg) } else base
+        items = shown.filter {
             q.isEmpty() || it.label.lowercase().contains(q) || it.pkg.lowercase().contains(q)
         }
 
@@ -251,17 +267,15 @@ class AppsPage(
             row.addView(shield, a.params(a.dp(40), a.dp(40), 0f, 4))
 
             // Running apps page only: force-stops just this one app
-            val stop = TextView(a).apply {
-                text = "Stop"
-                textSize = 12f
-                setTextColor(Color.WHITE)
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
-                gravity = Gravity.CENTER
-                background = a.shape(Pal.accent, 18)
-                setPadding(a.dp(14), a.dp(8), a.dp(14), a.dp(8))
+            val stop = FrameLayout(a).apply {
+                background = a.shape(Pal.accent, 20)
                 visibility = View.GONE
+                addView(
+                    GlyphView(a, GlyphView.STOP).apply { color = Color.WHITE },
+                    FrameLayout.LayoutParams(a.dp(26), a.dp(26), Gravity.CENTER)
+                )
             }
-            row.addView(stop, a.params(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, 0f, 4))
+            row.addView(stop, a.params(a.dp(40), a.dp(40), 0f, 4))
             row.tag = Holder(icon, name, badge, sub, shield, stop)
             return row
         }
